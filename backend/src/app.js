@@ -12,6 +12,7 @@ const payrollRoutes = require('./routes/payroll');
 const expenseRoutes = require('./routes/expenses');
 const reviewRoutes = require('./routes/reviews');
 const reportRoutes = require('./routes/reports');
+const roleRoutes = require('./routes/roles');
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use('/api/payroll', payrollRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/roles', roleRoutes);
 
 app.use(errorHandler);
 

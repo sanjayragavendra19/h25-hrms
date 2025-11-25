@@ -1,11 +1,13 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const auth = require('../middleware/auth');
+const { checkPermission } = require('../middleware/permissions');
+const { auditLog } = require('../middleware/audit');
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
-router.post('/clock', auth, async (req, res, next) => {
+router.post('/clock', auth, checkPermission('attendance.clock'), auditLog('clock', 'attendance'), async (req, res, next) => {
   try {
     const { action } = req.body;
     const employeeId = req.user.employee.id;
@@ -60,7 +62,7 @@ router.post('/clock', auth, async (req, res, next) => {
   }
 });
 
-router.get('/', auth, async (req, res, next) => {
+router.get('/', auth, checkPermission('attendance.read'), async (req, res, next) => {
   try {
     const { employeeId, from, to } = req.query;
     
@@ -95,7 +97,7 @@ router.get('/', auth, async (req, res, next) => {
   }
 });
 
-router.get('/status', auth, async (req, res, next) => {
+router.get('/status', auth, checkPermission('attendance.read'), async (req, res, next) => {
   try {
     const employeeId = req.user.employee.id;
     const today = new Date().toISOString().split('T')[0];

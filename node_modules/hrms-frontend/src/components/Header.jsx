@@ -29,6 +29,9 @@ const Header = () => {
             <Link to="/expenses" className="hover:text-blue-200">Expenses</Link>
             <Link to="/reviews" className="hover:text-blue-200">Reviews</Link>
             <RoleGate roles={['admin', 'manager']}>
+              <Link to="/reports" className="hover:text-blue-200">Reports</Link>
+            </RoleGate>
+            <RoleGate roles={['admin', 'manager']}>
               <Link to="/org-chart" className="hover:text-blue-200">Org Chart</Link>
             </RoleGate>
           </nav>

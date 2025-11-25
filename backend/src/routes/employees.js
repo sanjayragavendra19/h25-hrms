@@ -3,7 +3,8 @@ const multer = require('multer');
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const auth = require('../middleware/auth');
-const { authorize, canAccessEmployee } = require('../middleware/roles');
+const { checkPermission } = require('../middleware/permissions');
+const { auditLog } = require('../middleware/audit');
 
 const router = express.Router();
 const prisma = new PrismaClient();
@@ -19,7 +20,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-router.get('/', auth, async (req, res, next) => {
+router.get('/', auth, checkPermission('employees.read'), async (req, res, next) => {
   try {
     if (req.user.role === 'employee') {
       const employee = await prisma.employee.findUnique({
@@ -47,7 +48,7 @@ router.get('/', auth, async (req, res, next) => {
   }
 });
 
-router.get('/:employeeId', auth, canAccessEmployee, async (req, res, next) => {
+router.get('/:employeeId', auth, checkPermission('employees.read'), async (req, res, next) => {
   try {
     const employee = await prisma.employee.findUnique({
       where: { id: req.params.employeeId },
@@ -68,7 +69,7 @@ router.get('/:employeeId', auth, canAccessEmployee, async (req, res, next) => {
   }
 });
 
-router.post('/', auth, authorize('admin', 'manager'), upload.array('documents'), async (req, res, next) => {
+router.post('/', auth, checkPermission('employees.create'), auditLog('create', 'employee'), upload.array('documents'), async (req, res, next) => {
   try {
     const { userId, firstName, lastName, employeeId, phone, departmentId, managerId, baseSalary, allowances, deductions, position } = req.body;
 

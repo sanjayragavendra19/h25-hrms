@@ -13,7 +13,10 @@ router.post('/login', loginValidation, async (req, res, next) => {
 
     const user = await prisma.user.findUnique({
       where: { email },
-      include: { employee: true }
+      include: {
+        role: true,
+        employee: true
+      }
     });
 
     if (!user || !await bcrypt.compare(password, user.password)) {
@@ -21,7 +24,7 @@ router.post('/login', loginValidation, async (req, res, next) => {
     }
 
     const token = jwt.sign(
-      { userId: user.id, role: user.role },
+      { userId: user.id, role: user.role.name },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );
@@ -31,7 +34,7 @@ router.post('/login', loginValidation, async (req, res, next) => {
       user: {
         id: user.id,
         email: user.email,
-        role: user.role,
+        role: user.role.name,
         employee: user.employee
       }
     });

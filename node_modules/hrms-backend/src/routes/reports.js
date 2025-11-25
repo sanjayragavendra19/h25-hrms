@@ -1,12 +1,12 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const auth = require('../middleware/auth');
-const { authorize } = require('../middleware/roles');
+const { checkPermission } = require('../middleware/permissions');
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
-router.get('/summary', auth, authorize('admin', 'manager'), async (req, res, next) => {
+router.get('/summary', auth, checkPermission('reports.read'), async (req, res, next) => {
   try {
     const today = new Date().toISOString().split('T')[0];
     const currentMonth = new Date().getMonth() + 1;

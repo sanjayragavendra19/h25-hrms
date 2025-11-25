@@ -1,13 +1,14 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const auth = require('../middleware/auth');
-const { authorize, canAccessEmployee } = require('../middleware/roles');
+const { checkPermission } = require('../middleware/permissions');
+const { auditLog } = require('../middleware/audit');
 const { calculatePayroll } = require('../services/payrollService');
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
-router.get('/:employeeId/:year/:month', auth, canAccessEmployee, async (req, res, next) => {
+router.get('/:employeeId/:year/:month', auth, checkPermission('payroll.read'), async (req, res, next) => {
   try {
     const { employeeId, year, month } = req.params;
 
@@ -56,7 +57,7 @@ router.get('/:employeeId/:year/:month', auth, canAccessEmployee, async (req, res
   }
 });
 
-router.get('/', auth, authorize('admin', 'manager'), async (req, res, next) => {
+router.get('/', auth, checkPermission('payroll.read'), async (req, res, next) => {
   try {
     const payrollRecords = await prisma.payrollRecord.findMany({
       include: {

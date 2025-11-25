@@ -9,6 +9,7 @@ import Leaves from './pages/Leaves';
 import Payroll from './pages/Payroll';
 import Expenses from './pages/Expenses';
 import Reviews from './pages/Reviews';
+import Reports from './pages/Reports';
 import OrgChart from './pages/OrgChart';
 import Header from './components/Header';
 import PrivateRoute from './components/PrivateRoute';
@@ -30,6 +31,7 @@ function App() {
           <Route path="/payroll" element={<PrivateRoute><Payroll /></PrivateRoute>} />
           <Route path="/expenses" element={<PrivateRoute><Expenses /></PrivateRoute>} />
           <Route path="/reviews" element={<PrivateRoute><Reviews /></PrivateRoute>} />
+          <Route path="/reports" element={<PrivateRoute><Reports /></PrivateRoute>} />
           <Route path="/org-chart" element={<PrivateRoute><OrgChart /></PrivateRoute>} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

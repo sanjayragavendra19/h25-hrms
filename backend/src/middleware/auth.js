@@ -14,14 +14,32 @@ const auth = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      include: { employee: true }
+      include: {
+        role: {
+          include: {
+            permissions: {
+              include: {
+                permission: true
+              }
+            }
+          }
+        },
+        employee: true
+      }
     });
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid token' });
     }
 
-    req.user = user;
+    req.user = {
+      id: user.id,
+      email: user.email,
+      role: user.role.name,
+      permissions: user.role.permissions.map(rp => rp.permission.key),
+      employee: user.employee
+    };
+    
     next();
   } catch (error) {
     res.status(401).json({ error: 'Invalid token' });

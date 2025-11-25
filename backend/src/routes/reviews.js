@@ -1,12 +1,13 @@
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const auth = require('../middleware/auth');
-const { authorize } = require('../middleware/roles');
+const { checkPermission } = require('../middleware/permissions');
+const { auditLog } = require('../middleware/audit');
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
-router.get('/', auth, async (req, res, next) => {
+router.get('/', auth, checkPermission('reviews.read'), async (req, res, next) => {
   try {
     let where = {};
 
@@ -30,7 +31,7 @@ router.get('/', auth, async (req, res, next) => {
   }
 });
 
-router.post('/', auth, authorize('admin', 'manager'), async (req, res, next) => {
+router.post('/', auth, checkPermission('reviews.create'), auditLog('create', 'review'), async (req, res, next) => {
   try {
     const { employeeId, period, goals, rating, comments } = req.body;
 

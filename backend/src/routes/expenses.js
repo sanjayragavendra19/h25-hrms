@@ -3,7 +3,8 @@ const multer = require('multer');
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const auth = require('../middleware/auth');
-const { authorize } = require('../middleware/roles');
+const { checkPermission } = require('../middleware/permissions');
+const { auditLog } = require('../middleware/audit');
 
 const router = express.Router();
 const prisma = new PrismaClient();
@@ -19,7 +20,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-router.get('/', auth, async (req, res, next) => {
+router.get('/', auth, checkPermission('expenses.read'), async (req, res, next) => {
   try {
     let where = {};
 
@@ -43,7 +44,7 @@ router.get('/', auth, async (req, res, next) => {
   }
 });
 
-router.post('/', auth, upload.single('receipt'), async (req, res, next) => {
+router.post('/', auth, checkPermission('expenses.create'), auditLog('create', 'expense'), upload.single('receipt'), async (req, res, next) => {
   try {
     const { amount, description } = req.body;
     const employeeId = req.user.employee.id;
@@ -68,7 +69,7 @@ router.post('/', auth, upload.single('receipt'), async (req, res, next) => {
   }
 });
 
-router.put('/:id', auth, authorize('admin', 'manager'), async (req, res, next) => {
+router.put('/:id', auth, checkPermission('expenses.approve'), auditLog('approve', 'expense'), async (req, res, next) => {
   try {
     const { status, comments } = req.body;
 

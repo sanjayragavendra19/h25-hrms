@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=file:./dev.db
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - PORT=4000
+      - NODE_ENV=production
+    volumes:
+      - sqlite_data:/app
+      - uploads_data:/app/uploads
+    command: sh -c "npx prisma migrate deploy && npx prisma db seed && npm start"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  sqlite_data:
+  uploads_data:

@@ -1,52 +1,43 @@
-# H25 HRMS Platform
+# HRMS Platform
 
-## Human Resource Management System - Core Foundation
+Complete Human Resource Management System
 
-A foundational HRMS platform providing essential organizational structure, employee management, and role-based access control for small to medium-sized organizations.
+## Setup Instructions
 
-## 🏗️ Architecture Overview
+1. Copy environment file:
+   ```bash
+   cp .env.example .env
+   ```
 
-This project provides core mock data for HRMS foundation, featuring:
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-- **Organizational Structure**: Multi-level hierarchy with departments, teams, and reporting relationships
-- **Role-Based Access Control (RBAC)**: Comprehensive permissions system with 8 distinct roles
-- **Employee Management**: Complete employee profiles with personal details and organizational assignments
+3. Initialize database:
+   ```bash
+   npx prisma migrate dev --name init
+   ```
 
-## 📊 Mock Data Structure
+4. Seed database:
+   ```bash
+   node prisma/seed.js
+   ```
 
-### Core Data Files
+5. Start development servers:
+   ```bash
+   npm run dev
+   ```
 
-| File | Description | Records | Key Features |
-|------|-------------|---------|--------------|
-| `departments.json` | Department structure and hierarchies | 6 departments | Budgets, headcounts, sub-departments |
-| `organization-structure.json` | Company hierarchy and reporting chains | Complete org chart | Leadership structure, team assignments |
-| `roles-permissions.json` | RBAC system with permissions | 8 roles, 200+ permissions | Granular access control, role assignments |
-| `employees.json` | Complete employee profiles | 35 employees | Personal info, roles, managers, salaries |
+## Default Users
 
-### Key Relationships
+- Admin: admin@company.test / AdminPass123!
+- Manager: manager@company.test / ManagerPass123!
+- Employee1: employee1@company.test / Employee1Pass
+- Employee2: employee2@company.test / Employee2Pass
 
+## Docker
+
+```bash
+docker-compose up --build
 ```
-Organization Structure → Departments → Employees → Roles & Permissions
-```
-
-## 🎯 Core Features
-
-### Employee Management
-- **Employee Profiles**: Complete employee information with personal details, contact information, and employment data
-- **Organizational Structure**: Hierarchical relationships, department assignments, and reporting lines
-- **Manager Relationships**: Direct report structures and approval chains
-
-### Department Structure
-- **Department Hierarchy**: Multi-level department organization with sub-departments
-- **Budget Management**: Department-level budget allocation and headcount tracking
-- **Team Organization**: Department-based team structures and assignments
-
-### Role-Based Access Control
-- **Permission System**: Granular permissions for different user roles
-- **Role Hierarchy**: 8 distinct roles from Super Admin to basic Employee access
-- **Access Control**: Department-level and organization-wide permission management
-
-
-## 📄 License
-
-This mock data is provided for educational and hackathon purposes. Use freely in your HRMS development projects.
